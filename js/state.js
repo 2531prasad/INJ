@@ -122,7 +122,7 @@
     revealPlayed: false
   };
   const progress = {
-    version: 1,
+    version: 2,
     checkpointLevel: 1,
     highestLevel: 1,
     clearedLevels: [],

@@ -1,5 +1,5 @@
 /* opponent.js — see docs/architecture.md for ownership and startup order.
- * Cross-module dependencies: combat.js, core.js, movement.js, state.js.
+ * Cross-module dependencies: combat.js, core.js, movement.js, shivani.js, state.js.
  * App is the shared INJ namespace; the exported API is listed at the end. */
 (function (App) {
   'use strict';
@@ -67,6 +67,10 @@
       return;
     }
     f.anim += dt;
+    if (App.isShivani(f)) {
+      App.controlShivani(f, op, dt);
+      return;
+    }
     if (App.isR8(f)) {
       App.controlR8(f, op, dt);
       return;

@@ -1,0 +1,17 @@
+# Shivani and Midnight Dispatch artwork
+
+The built-in ImageGen tool produced the 1448×1086 transparent [fighter atlas](shivani-sprites-v1.png) and the 1774×887 [Midnight Dispatch plate](stage-dispatch-v1.png). The fictional sparring character uses her public profile portrait as a face and hair reference. The repository contains the generated artwork. [Public reference](https://in.linkedin.com/in/shivani-sahu003)
+
+[Frame metadata](shivani-frames.js) records twelve cell-local alpha bounds with manually aligned body roots. The game alternates two authored steps based on distance travelled and uses shared combat states for strike, guard and recoil. [In-game landscape preview](../artifacts/shivani-landscape.png)
+
+## Fighter atlas prompt
+
+```text
+Use case: stylized-concept. Asset type: INJ Canvas fighting-game sprite atlas. Use the supplied public LinkedIn headshot solely as the adult fighter's facial likeness and hair reference. Draw an original fictional arcade sparring portrayal of her, full body, facing screen RIGHT in a readable side-view 2.5D arcade perspective. Consistent recognizable adult face, side-parted wavy dark hair secured at the back with some loose lengths, warm brown skin. Deep indigo short quilted jacket with pale copper trim, dark charcoal tapered combat trousers, short durable boots, and wrapped hands. Muted painted texture, clear silhouette at 112 px tall, adult semi-realistic proportions, subtle directional warm light. Athletic sporting display, no weapons, no blood or injuries, no logos. Build a precise 4-column by 3-row atlas on one genuinely transparent background, ALL 12 complete figures each entirely within its own equal cell with ample empty gutters, matching head/body proportions and stable boot baseline near each cell's bottom. No labels, shadows, backdrops, decorations or extra props. Exact row-major order: row 1 neutral ready stance, high forearm guard, step forward left foot, step forward right foot. Row 2 extended horizontal rightward palm strike, upward forearm anti-air strike, extended rightward standing side kick, low sweeping side kick crouched with one leg fully extended toward the right. Row 3 fully airborne rightward extended kick, low crouch blocking stance, standing recoil stagger leaning back, upright respectful victory salute with relaxed expression. Space poses inside cells, especially kick tails and arms. Same visually coherent character in every frame.
+```
+
+## Arena prompt
+
+```text
+Use case: stylized-concept. Asset type: background plate for the sixth match of a phone-first 2D fighting game. Paint a wide 18:9 side-view midnight dispatch depot, an original fictional architectural arena. Composition dedicated to arcade play: an uninterrupted level stone loading platform crosses the entire image, starts around 85 percent down the composition and continues to the very bottom, and fighters will be composited standing at 88 percent down. Nothing protrudes across this platform. Background only: orderly unbranded freight crates, rail lines and distant open depot doors, elegant industrial steel roof trusses, softly glowing amber warehouse lights, indigo-blue night and a faint cyan reflection. Put high contrast at the edges and keep the central middle of the frame in muted dark blue tones for fighter silhouettes. Semi-realistic, restrained painted textures, distinctive atmosphere, no lettering, logos, people, vehicles in the foreground, frame, signage, or UI. Strong side-view composition and a level baseline.
+```

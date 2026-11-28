@@ -5,7 +5,12 @@
   'use strict';
   /* ============================== authored sprite animation ============================== */
   const spriteSheets = {};
-  for (const kind of ['inj', 'dummy']) {
+  const spriteSources = {
+    inj: 'inj-sprites-v2.png',
+    dummy: 'dummy-sprites-v2.png',
+    shivani: 'shivani-sprites-v1.png'
+  };
+  for (const [kind, source] of Object.entries(spriteSources)) {
     const image = new Image();
     spriteSheets[kind] = { image, meta: window.InjSpriteFrames[kind], ready: false };
     image.onload = () => {
@@ -23,7 +28,7 @@
       }
       spriteSheets[kind].ready = true;
     };
-    image.src = 'assets/' + kind + '-sprites-v2.png';
+    image.src = 'assets/' + source;
   }
   const walkSheets = {};
   for (const kind of ['inj', 'dummy']) {
@@ -78,6 +83,7 @@
     }
     if (a.t < d.startup) {
       const p = App.clamp(a.t / d.startup, 0, 1);
+      if (App.isShivani(f)) return { frame: prepare, offset: 0 };
       return { frame: p < 0.32 ? prepare : strike, offset: App.lerp(-1.2, reach, easeOut(p)) };
     }
     if (a.t < d.startup + d.active) return { frame: strike, offset: reach };
@@ -105,9 +111,10 @@
       ko: 10,
       victory: 11
     };
-    if (f.state === 'walk' && walkSheets[f.kind]?.ready) {
+    if (f.state === 'walk') {
       const frame = ((Math.floor(f.walkPhase / WALK_FRAME_DISTANCE) % 4) + 4) % 4;
-      return { frame, atlas: 'walk', offset: 0 };
+      if (App.isShivani(f)) return { frame: 2 + (frame % 2), offset: 0 };
+      if (walkSheets[f.kind]?.ready) return { frame, atlas: 'walk', offset: 0 };
     }
     return { frame: frames[f.state] ?? 0, offset: 0 };
   }

@@ -7,7 +7,7 @@ module.exports = async function verifyProgression(page, check, root, { artifacts
   await page.reload();
   check(await page.evaluate(() => {
     const p = JSON.parse(localStorage.getItem(INJ.SAVE_KEY));
-    return p.version === 1 && p.checkpointLevel === 1 && !p.unlocks.colossusBurst && !p.wins && !p.losses;
+    return p.version === 2 && p.checkpointLevel === 1 && !p.unlocks.colossusBurst && !p.wins && !p.losses;
   }), 'Save: fresh profile uses versioned defaults');
   await page.evaluate(() => {
     INJ.game.state = 'fight'; INJ.game.paused = true;
@@ -35,6 +35,16 @@ module.exports = async function verifyProgression(page, check, root, { artifacts
   await page.locator('#btnStartFight').tap();
   await page.locator('#btnArenaMenu').tap();
   await page.locator('#cheatCode').fill('INJ0');
+  await page.locator('#cheatLevel').selectOption('6');
+  await page.locator('#btnCheatLevel').tap();
+  check(await page.evaluate(() => {
+    INJ.game.state = 'fight'; INJ.game.paused = true; INJ.dummy.hp = 1;
+    INJ.applyHit(INJ.dummy, INJ.player, INJ.MOVES.jab, INJ.dummy.x, 150);
+    return INJ.game.victory.opponent === 'SHIVANI' && INJ.progress.clearedLevels.includes(6) &&
+      INJ.progress.checkpointLevel === 6 && !INJ.progress.unlocks.colossusBurst;
+  }), 'Save: a round-six win checkpoints the sparring encounter without granting the Colossus reward');
+  await page.evaluate(() => { INJ.game.paused = false; });
+  await page.locator('#btnArenaMenu').tap();
   await page.locator('#cheatLevel').selectOption('5');
   await page.locator('#btnCheatLevel').tap();
   check(await page.evaluate(() => INJ.game.round === 5 && !INJ.progress.unlocks.colossusBurst),
@@ -70,12 +80,14 @@ module.exports = async function verifyProgression(page, check, root, { artifacts
   }
   await page.evaluate(() => { INJ.game.paused = false; INJ.clock.last = performance.now(); });
   await page.locator('#btnNextRound').tap();
-  check(await page.evaluate(() => INJ.game.round === 6 && INJ.game.state === 'enlarge' &&
-    INJ.progress.unlocks.colossusBurst), 'Save: first-unlock Next round remains tappable and preserves the reward');
+  check(await page.evaluate(() => INJ.game.round === 6 && INJ.game.state === 'intro' &&
+    INJ.isShivani(INJ.dummy) && INJ.game.roundTime === 99 && INJ.progress.unlocks.colossusBurst),
+    'Save: first-unlock Next round opens the timed Shivani match and preserves the reward');
   await page.reload();
-  check(await page.evaluate(() => INJ.progress.unlocks.colossusBurst && INJ.game.round === 5 &&
-    INJ.game.state === 'enlarge' && INJ.game.paused && INJ.dummy.hp === 1200),
-    'Save: unlock survives reload and boss replay keeps its enlargement');
+  check(await page.evaluate(() => INJ.progress.unlocks.colossusBurst && INJ.game.round === 6 &&
+    INJ.game.state === 'intro' && INJ.game.paused && INJ.dummy.hp === INJ.SHIVANI_HP &&
+    INJ.fightWidth() === INJ.world.width && !INJ.giantEncounter.minion),
+    'Save: unlock and round-six checkpoint survive reload with fresh health and standard combat bounds');
   await page.locator('#btnStartFight').tap();
   await page.locator('#btnArenaMenu').tap();
   check(await page.locator('#passiveStatus').isVisible(), 'Save: pause menu reflects the persisted passive');
@@ -107,13 +119,25 @@ module.exports = async function verifyProgression(page, check, root, { artifacts
   await page.evaluate(() => localStorage.setItem(INJ.SAVE_KEY, '{broken'));
   await page.reload();
   check(await page.evaluate(() => INJ.game.round === 1 && !INJ.progress.unlocks.colossusBurst &&
-    JSON.parse(localStorage.getItem(INJ.SAVE_KEY)).version === 1), 'Save: corrupt JSON recovers without startup failure');
+    JSON.parse(localStorage.getItem(INJ.SAVE_KEY)).version === 2), 'Save: corrupt JSON recovers without startup failure');
+  for (const [checkpointLevel, clearedLevels, next] of [[5, [5], 6], [5, [4], 5], [2, [5], 2]]) {
+    await page.evaluate(value => localStorage.setItem(INJ.SAVE_KEY, JSON.stringify(value)), {
+      version: 1, checkpointLevel, highestLevel: 5, clearedLevels, wins: 12, bestCombo: 9
+    });
+    await page.reload();
+    check(await page.evaluate(({next, unlocked}) => INJ.game.round === next &&
+      INJ.progress.wins === 12 && INJ.progress.bestCombo === 9 &&
+      INJ.progress.unlocks.colossusBurst === unlocked &&
+      JSON.parse(localStorage.getItem(INJ.SAVE_KEY)).version === 2,
+      {next, unlocked: clearedLevels.includes(5)}),
+    `Save: v1 checkpoint ${checkpointLevel} with cleared level ${clearedLevels[0]} migrates to ${next}`);
+  }
   await page.evaluate(() => localStorage.setItem(INJ.SAVE_KEY, JSON.stringify({
-    version: 1, checkpointLevel: 90, highestLevel: -2, wins: -1, losses: '8', bestCombo: null,
+    version: 2, checkpointLevel: 90, highestLevel: -2, wins: -1, losses: '8', bestCombo: null,
     clearedLevels: [1, 1, 3, '2', -1, 8], unlocks: { colossusBurst: 'true' }
   })));
   await page.reload();
-  check(await page.evaluate(() => INJ.game.round === 5 && INJ.progress.highestLevel === 5 &&
+  check(await page.evaluate(() => INJ.game.round === 6 && INJ.progress.highestLevel === 6 &&
     INJ.progress.clearedLevels.join() === '1,3' && !INJ.progress.wins && !INJ.progress.losses &&
     !INJ.progress.unlocks.colossusBurst), 'Save: malformed fields are bounded and typed, not trusted');
   const future = JSON.stringify({ version: 99, checkpointLevel: 4, extra: 'keep me' });
@@ -134,7 +158,7 @@ module.exports = async function verifyProgression(page, check, root, { artifacts
     INJ.dummy.hp = 1; INJ.applyHit(INJ.dummy, INJ.player, INJ.MOVES.jab, 300, 150);
   });
   await page.reload();
-  check(await page.evaluate(() => INJ.progress.unlocks.colossusBurst && INJ.game.round === 5),
+  check(await page.evaluate(() => INJ.progress.unlocks.colossusBurst && INJ.game.round === 6),
     'Save: direct-file Colossus reward survives an actual reload in Chromium');
   await page.goto(original);
   await page.addInitScript(() => {

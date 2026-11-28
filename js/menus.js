@@ -117,7 +117,7 @@
   function startCheatLevel() {
     if (!cheatsUnlocked || pauseOverlay.hidden) return;
     const level = Number(document.getElementById('cheatLevel').value);
-    if (!Number.isInteger(level) || level < 1 || level > 5) return;
+    if (!Number.isInteger(level) || level < 1 || level > App.MAX_LEVEL) return;
     App.game.round = level - 1;
     App.game.elapsed = 0;
     App.resetRound();

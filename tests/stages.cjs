@@ -18,20 +18,23 @@ module.exports = async function verifyStages(page, check, root, options = { arti
       return 0.5;
     };
     try {
-      out.fiveHighQualityPlates =
-        a.arenaStages.length === 5 &&
-        a.arenaStages.every(
+      const stageIds = ['training', 'awakened', 'goldline', 'velvet', 'giants', 'dispatch'];
+      const dispatch = a.arenaStages.at(-1).image;
+      out.sixHighQualityPlates =
+        a.arenaStages.length === stageIds.length &&
+        dispatch.naturalWidth >= 1500 && dispatch.naturalWidth === 2 * dispatch.naturalHeight &&
+        a.arenaStages.slice(0, -1).every(
           (s) =>
             s.image.naturalWidth >= 1500 &&
             Math.abs(s.image.naturalWidth / s.image.naturalHeight - 16 / 9) < 0.01
         );
-      for (const round of [1, 2, 3, 4]) {
-        a.game.round = round - 1;
+      for (const [index, stageId] of stageIds.entries()) {
+        const round = index + 1;
+        a.game.round = index;
         a.resetRound();
         a.game.paused = true;
         hashes.push(pixels());
-        out['stageMatchesEncounter' + round] =
-          a.arenaStage().id === ['training', 'awakened', 'goldline', 'velvet'][round - 1];
+        out['stageMatchesEncounter' + round] = a.arenaStage().id === stageId;
         a.resetRound({ advance: false });
         out['retryKeepsStage' + round] = pixels() === hashes[round - 1];
         if (round === 3) {
@@ -40,20 +43,22 @@ module.exports = async function verifyStages(page, check, root, options = { arti
             a.arenaStage().id === 'goldline' && pixels() === hashes[2];
         }
       }
-      out.distinctStagePixels = new Set(hashes).size === 4;
-      a.game.round = 8;
+      out.distinctStagePixels = new Set(hashes).size === stageIds.length;
+      a.game.round = 7;
+      a.resetRound();
       a.paintArena();
-      out.laterGiantKeepsKingdom = a.arenaStage().id === 'giants' && pixels() !== hashes[3];
-      const giantPixels = pixels();
+      out.laterRoundKeepsDispatch = a.isShivani(a.dummy) && a.arenaStage().id === 'dispatch' &&
+        pixels() === hashes[5] && a.game.roundTime === 99;
+      const dispatchPixels = pixels();
       a.arenaStages[0].image.onload();
-      out.lateLoadCannotReplaceCurrentStage = pixels() === giantPixels;
+      out.lateLoadCannotReplaceCurrentStage = pixels() === dispatchPixels;
       const stage = a.arenaStage(),
         image = stage.image;
       try {
         stage.image = new Image();
         a.paintArena();
         out.immediateLocalFallback =
-          pixels() !== giantPixels && a.bgx.getImageData(0, 0, 1, 1).data[3] === 255;
+          pixels() !== dispatchPixels && a.bgx.getImageData(0, 0, 1, 1).data[3] === 255;
       } finally {
         stage.image = image;
         a.paintArena();
@@ -64,7 +69,8 @@ module.exports = async function verifyStages(page, check, root, options = { arti
         a.arenaStages[1].duel &&
         !a.arenaStages[2].duel &&
         !a.arenaStages[3].duel &&
-        !a.arenaStages[4].duel;
+        !a.arenaStages[4].duel &&
+        !a.arenaStages[5].duel;
     } finally {
       a.rnd = random;
       a.game.round = 0;
@@ -82,7 +88,7 @@ module.exports = async function verifyStages(page, check, root, options = { arti
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     );
-    for (const round of [1, 2, 3, 4]) {
+    for (const round of [1, 2, 3, 4, 6]) {
       await page.evaluate((round) => {
         const a = INJ;
         a.game.round = round - 1;

@@ -249,7 +249,7 @@
     App.game.shake = giantPoise ? 1.5 : d.heavy ? 7 : 4;
     def.vx = att.facing * d.kb;
     App.hitSpark(cx, cy, !!d.heavy);
-    if (App.isR8(def) || App.isTeddy(def)) App.blockSpark(cx, cy);
+    if (App.isR8(def) || App.isTeddy(def) || App.isShivani(def) || App.isShivani(att)) App.blockSpark(cx, cy);
     else App.bloodBurst(cx, cy, d.heavy ? 14 : 7);
     if (d.key === 'shadow') App.Sfx.play('shadow');
     else if (d.key === 'uppercut') App.Sfx.play('uppercut');

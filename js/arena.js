@@ -73,6 +73,19 @@
         [200, 49, 20],
         [366, 97, 13]
       ]
+    },
+    {
+      id: 'dispatch',
+      name: 'MIDNIGHT DISPATCH',
+      sky: '#0b1d34',
+      floor: '#263043',
+      accent: '#ffb67b',
+      glows: [
+        [37, 55, 15],
+        [77, 81, 10],
+        [323, 81, 10],
+        [363, 55, 15]
+      ]
     }
   ];
   function arenaStage(round = App.game.round) {

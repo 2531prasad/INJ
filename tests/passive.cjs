@@ -7,7 +7,7 @@ module.exports = async function verifyPassive(page, check, root, { artifacts = f
     function setup(round = 1) {
       a.player.maxHp = 120;
       a.game.round = round - 1; a.resetRound();
-      if (round >= 5) a.stepGiantIntro(4.8);
+      if (a.isGiant(a.dummy)) a.stepGiantIntro(4.8);
       a.game.state = 'fight'; a.game.paused = true; a.game.msg = null;
       a.player.x = 180; a.dummy.x = 230; a.dummy.facing = -1;
       a.dummy.invuln = a.player.invuln = 0;
@@ -124,7 +124,7 @@ module.exports = async function verifyPassive(page, check, root, { artifacts = f
       a.resetRound({ advance: false });
       out.roundResetClearsChargeButNeverUnlock = !a.player.burst && !a.player.burstDamage && a.progress.unlocks.colossusBurst;
       // Same earned passive really activates after returning to every encounter.
-      for (const round of [1, 2, 3, 4, 5]) {
+      for (let round = 1; round <= a.MAX_LEVEL; round++) {
         setup(round); burst(); a.stepPassive(0.1);
         out['permanent_on_level_' + round] = a.progress.unlocks.colossusBurst && a.dummy.burstStun === 1;
       }

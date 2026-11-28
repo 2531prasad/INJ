@@ -209,7 +209,8 @@
     );
     if (App.isR8(App.dummy)) App.drawR8Health();
     else if (App.isTeddy(App.dummy)) App.drawTeddyHealth();
-    else
+    else {
+      const shivani = App.isShivani(App.dummy);
       drawBar(
         App.world.width / 2 + 34,
         12,
@@ -217,9 +218,10 @@
         9,
         App.dummy.hp / App.dummy.maxHp,
         true,
-        '#b3232c',
-        '#e8b24c'
+        shivani ? '#545290' : '#b3232c',
+        shivani ? '#cdb8ec' : '#e8b24c'
       );
+    }
     text(App.player.name, 32, 32, 7, '#e8d9b0', 'left');
     text(App.dummy.name, App.world.width - 32, 32, 7, '#e8d9b0', 'right');
     if (App.isAwakened(App.dummy))
