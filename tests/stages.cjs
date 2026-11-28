@@ -48,7 +48,7 @@ module.exports = async function verifyStages(page, check, root, options = { arti
       a.resetRound();
       a.paintArena();
       out.laterRoundKeepsDispatch = a.isShivani(a.dummy) && a.arenaStage().id === 'dispatch' &&
-        pixels() === hashes[5] && a.game.roundTime === 99;
+        pixels() === hashes[5] && a.game.roundTime === a.SHIVANI_RULES.time;
       const dispatchPixels = pixels();
       a.arenaStages[0].image.onload();
       out.lateLoadCannotReplaceCurrentStage = pixels() === dispatchPixels;

@@ -1,5 +1,5 @@
 /* renderer.js — see docs/architecture.md for ownership and startup order.
- * Cross-module dependencies: arena.js, core.js, fighters.js, state.js, teddy-renderer.js, giant-renderer.js.
+ * Cross-module dependencies: arena.js, core.js, fighters.js, shivani-renderer.js, state.js, teddy-renderer.js, giant-renderer.js.
  * App is the shared INJ namespace; the exported API is listed at the end. */
 (function (App) {
   'use strict';
@@ -96,12 +96,7 @@
     ctx.fillRect(0, App.H - 8, App.world.width, 8);
     ctx.restore();
   }
-  function render(now) {
-    if (App.isGiant(App.dummy)) { App.renderGiant(now); return; }
-    if (App.game.state === 'victory') {
-      drawVictory();
-      return;
-    }
+  function drawFightWorld(now) {
     // Repaint the full frame so camera shake cannot leave stale pixels at the edges.
     App.ctx.drawImage(App.bg, 0, 0, App.world.width, App.H);
     App.ctx.save();
@@ -160,6 +155,16 @@
     }
     App.ctx.globalAlpha = 1;
     App.ctx.restore();
+  }
+
+  function render(now) {
+    if (App.isGiant(App.dummy)) { App.renderGiant(now); return; }
+    if (App.game.state === 'victory') {
+      drawVictory();
+      return;
+    }
+    if (App.game.shivaniHold) App.drawShivaniHold();
+    else drawFightWorld(now);
 
     /* HUD */
     // INJ avatar & frame
@@ -218,8 +223,8 @@
         9,
         App.dummy.hp / App.dummy.maxHp,
         true,
-        shivani ? '#545290' : '#b3232c',
-        shivani ? '#cdb8ec' : '#e8b24c'
+        shivani ? '#275361' : '#b3232c',
+        shivani ? '#9bd7cb' : '#e8b24c'
       );
     }
     text(App.player.name, 32, 32, 7, '#e8d9b0', 'left');
@@ -249,7 +254,7 @@
       'center'
     );
     text(
-      App.player.teleportCooldown > 0
+      App.game.shivaniHold ? 'INPUT LOCKED' : App.player.teleportCooldown > 0
         ? 'BLINK ' + Math.ceil(App.player.teleportCooldown) + 's'
         : 'BLINK E · READY',
       32,
@@ -269,6 +274,7 @@
         'center'
       );
     }
+    if (App.isShivani(App.dummy)) App.drawShivaniCues();
 
     if (App.game.msg) {
       text(

@@ -202,5 +202,13 @@
     ]
   ];
 
-  Object.assign(App, { INJ_PAL, DUM_PAL, MOVES, ROASTS });
+  const SHIVANI_ROAST = [
+    ['CAT', 'That could have been an email.'],
+    ['INJ', 'I hate fighting Shivani. Even her throws have an agenda.'],
+    ['CAT', 'Did you at least send her your feedback?'],
+    ['INJ', 'I did. She blocked it.'],
+    ['CAT', 'Next time, try marking your punch urgent.']
+  ];
+
+  Object.assign(App, { INJ_PAL, DUM_PAL, MOVES, ROASTS, SHIVANI_ROAST });
 })(window.INJ);

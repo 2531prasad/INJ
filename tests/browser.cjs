@@ -16,6 +16,7 @@ const suites = {
   giant: ['giant.cjs', 'giant-targeting.cjs'],
   teddy: ['teddy-teleport.cjs'],
   r8: ['r8.cjs'],
+  shivani: ['shivani.cjs'],
   stages: ['stages.cjs']
 };
 const args = process.argv.slice(2);

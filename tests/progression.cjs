@@ -38,11 +38,13 @@ module.exports = async function verifyProgression(page, check, root, { artifacts
   await page.locator('#cheatLevel').selectOption('6');
   await page.locator('#btnCheatLevel').tap();
   check(await page.evaluate(() => {
-    INJ.game.state = 'fight'; INJ.game.paused = true; INJ.dummy.hp = 1;
+    INJ.game.state = 'fight'; INJ.game.paused = true; INJ.dummy.hp = 2;
+    const wins = INJ.progress.wins;
     INJ.applyHit(INJ.dummy, INJ.player, INJ.MOVES.jab, INJ.dummy.x, 150);
-    return INJ.game.victory.opponent === 'SHIVANI' && INJ.progress.clearedLevels.includes(6) &&
-      INJ.progress.checkpointLevel === 6 && !INJ.progress.unlocks.colossusBurst;
-  }), 'Save: a round-six win checkpoints the sparring encounter without granting the Colossus reward');
+    return INJ.game.state === 'fight' && INJ.dummy.hp === 1 && INJ.progress.wins === wins &&
+      !INJ.progress.clearedLevels.includes(6) && INJ.progress.checkpointLevel === 6 &&
+      !INJ.progress.unlocks.colossusBurst;
+  }), 'Save: the protected round-six floor grants neither a clear nor the Colossus reward');
   await page.evaluate(() => { INJ.game.paused = false; });
   await page.locator('#btnArenaMenu').tap();
   await page.locator('#cheatLevel').selectOption('5');
@@ -81,7 +83,7 @@ module.exports = async function verifyProgression(page, check, root, { artifacts
   await page.evaluate(() => { INJ.game.paused = false; INJ.clock.last = performance.now(); });
   await page.locator('#btnNextRound').tap();
   check(await page.evaluate(() => INJ.game.round === 6 && INJ.game.state === 'intro' &&
-    INJ.isShivani(INJ.dummy) && INJ.game.roundTime === 99 && INJ.progress.unlocks.colossusBurst),
+    INJ.isShivani(INJ.dummy) && INJ.game.roundTime === INJ.SHIVANI_RULES.time && INJ.progress.unlocks.colossusBurst),
     'Save: first-unlock Next round opens the timed Shivani match and preserves the reward');
   await page.reload();
   check(await page.evaluate(() => INJ.progress.unlocks.colossusBurst && INJ.game.round === 6 &&

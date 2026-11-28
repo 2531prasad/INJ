@@ -13,7 +13,7 @@ INJ remains a build-free static game. `index.html` contains the interface markup
 | `js/core.js` | Canvas context, dimensions, math, seeded randomness, shared audio reference | `world.width`, `clock.last`, `H`, `GROUND`, `ctx`, `Sfx` |
 | `js/content.js` | Fighter palettes, move definitions, rotating MiMi exchanges | `MOVES`, `INJ_PAL`, `DUM_PAL`, `ROASTS` |
 | `js/r8-content.js` | Mechanical moves and difficulty profiles | `R8_MOVES`, `R8_TUNING`, `LEVEL_TWO` |
-| `js/state.js` | Fighter models, live actors, match state, effect pools | `makeFighter`, `player`, `dummy`, `game` (including `inputTime`), `progress`, `projectiles`, `particles`, `afterimages`, `giantEncounter` |
+| `js/state.js` | Fighter models, live actors, match state, effect pools | `makeFighter`, `player`, `dummy`, `game` (including `inputTime` and `shivaniHold`), `progress`, `projectiles`, `particles`, `afterimages`, `giantEncounter` |
 | `js/progression.js` | Versioned local save, typed load, checkpoint/results and permanent boss reward | `SAVE_KEY`, `loadProgress`, `saveProgress`, `checkpointProgress`, `recordRoundResult`, `syncProgressUI`; shared `progress` lives in state |
 | `js/encounters.js` | Opponent ladder, form health, protected transformation and actor margins | `configureOpponent`, `beginR8Transform`, `completeR8Transform`, `fighterMargin`, `isR8`, `isTeddy`, `isGiant`, `isShivani`, `fightWidth`, `MAX_LEVEL`, `COLOSSUS_LEVEL` |
 | `js/arena.js` | Six encounter plates, background bake/buffers, themed atmosphere and sanctum-only distant duel | `arenaStages`, `arenaStage`, `paintArena`, `stageDuelAt`, `drawStageDuel`, `drawArenaAtmosphere` |
@@ -23,7 +23,8 @@ INJ remains a build-free static game. `index.html` contains the interface markup
 | `js/controls.js` | Held keyboard/touch directions, neutral opposing inputs, jump cone, simulation-clock command buffers/direction snapshots, labels, fitted thumb arc and saved scale | `input`, `pressBuf`, `queueAction`, `consume`, `resetInput`, `layoutControls`, `setControlScale`, `initControls` |
 | `js/movement.js` | Legal-state action arbitration, recovery-boundary input resolution, jump-before-attack, aerial steering, slide/Nitro/aerial Shadow dispatch and physics | `controlPlayer`, `physics`, `moveWalking` |
 | `js/opponent.js` | Warmup and awakened opponent behavior | `controlDummy`, `controlAwakenedDummy`, `dodgeDummy` |
-| `js/shivani.js` | Round-six sparring AI, committed attacks, guard and recovery windows | `SHIVANI_HP`, `controlShivani` |
+| `js/shivani.js` | Round-six AI, guard, defeat rules and hold timeline | `SHIVANI_HP`, `SHIVANI_RULES`, `controlShivani`, `stepShivaniGrab`, `stepShivaniHold` |
+| `js/shivani-renderer.js` | Paired pose atlas, sky compositing and round-six HUD cues | `drawShivaniHold`, `drawShivaniCues` |
 | `js/r8.js` | Car/robot decisions, repeated-move recognition, recovery punishes, boost physics, shield counters and low hurtbox | `controlR8`, `startR8Attack`, `stepR8Attack`, `r8Hurtbox` |
 | `js/r8-renderer.js` | Sixteen hard-switched poses, single visible phase health bar and wheel projectiles | `r8Sheet`, `sampleR8Animation`, `drawR8`, `drawR8Health`, `drawRim` |
 | `js/teddy.js` | Blue Velvet move data, low-pattern memory, physical evasions/counters, punch pulses and protected shrink flow | `TEDDY_MOVES`, `TEDDY_TUNING`, `controlTeddy`, `stepTeddyShrink`, `teddyHurtbox` |
@@ -108,9 +109,13 @@ The renderer reuses the original Teddy atlas for neutral/walk/stomp/ovation and 
 
 ## Shivani encounter boundary
 
-Round six begins after the Colossus victory screen. Subsequent rounds repeat Shivani, and saves after round six resume the same encounter at level six. The save loader advances a version-1 checkpoint at a cleared Colossus to level six while keeping other saved checkpoints. `encounters.js` sets the fighter kind and initial health. `controlDummy` runs common Shield stun and Blink handling before dispatching to `controlShivani`. The opponent reuses shared movement, physical hitboxes and attack steps with its own timing, reach, defense and post-attack openings. Both fighters use contact sparks during this match.
+Round six follows the Colossus victory and retains its own checkpoint. Old saves at a cleared Colossus still load into round six. `SHIVANI_RULES.canLose` controls the temporary 1 HP floor, victory protection and timeout ruling. Shared combat applies the floor to chip and unblocked damage. The round clock starts at 180 seconds. Other opponents keep their own timing and results.
 
-`assets/shivani-frames.js` registers the twelve-pose atlas metadata after the base fighter frames. `fighters.js` uses the shared renderer and foot anchors, alternates two walk poses by travel, and holds the windup pose until the strike begins. `renderer.js` gives the standard timed HUD an indigo opponent bar. `arena.js` supplies her Midnight Dispatch plate.
+`controlDummy` handles Shield stun and Blink before dispatching to `controlShivani`. Her defensive wait uses `aiT`. The guard cycles through nine blocks and one clean hit for eligible frontal contacts. Active attacks, stagger, airborne movement and watch-check recovery expose her. Normal strikes use shared combat. Grab windups use the attack slot and lock facing so they can be interrupted, avoided or missed.
+
+A landed grab creates `game.shivaniHold`. The engine steps only the hold while it is active, freezing the round clock, Blink cooldown and ordinary combat. Capture and release clear held and buffered inputs. Pausing freezes the timeline. The sequence uses current actor positions after resize. Release clears the hold before shared damage applies, so Escalation deals its damage exactly once at 4.7 seconds and can still charge the earned Shield. Reset, restart, KO and changing encounters clear the hold and restore the controls. Progression keeps only the checkpoint and results.
+
+`assets/shivani-frames.js` registers the corporate and grapple metadata. `fighters.js` handles the regular atlas and watch-check pose. `shivani-renderer.js` composites paired poses, a single cloud plate, and two individual release poses. It draws the move and phase cues under the normal health and timer HUD. Reduced motion removes decorative drift and hover. `dialogue.css` hides the action controls during the hold while the pause menu stays accessible.
 
 ## Teleport boundary
 

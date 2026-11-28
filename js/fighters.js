@@ -8,7 +8,7 @@
   const spriteSources = {
     inj: 'inj-sprites-v2.png',
     dummy: 'dummy-sprites-v2.png',
-    shivani: 'shivani-sprites-v1.png'
+    shivani: 'shivani-sprites-v2.png'
   };
   for (const [kind, source] of Object.entries(spriteSources)) {
     const image = new Image();
@@ -59,6 +59,7 @@
     const a = f.atk,
       d = a.def,
       strike = a.key === 'nitrokick' && a.low ? 7 : (ATTACK_FRAMES[a.key] ?? 4);
+    if (d.shivaniGrab) return { frame: a.t < d.startup * 0.45 ? 1 : 8, offset: 0 };
     const prepare = ['uppercut', 'sweep', 'cpunch', 'slide'].includes(a.key)
       ? 9
       : ['roundhouse', 'jkick'].includes(a.key)
@@ -100,6 +101,8 @@
     if (App.isTeddy(f)) return App.sampleTeddyAnimation(f);
     if (f.burst) return { frame: 10, offset: 0 };
     if (f.atk) return sampleAttackAnimation(f);
+    if (App.isShivani(f) && f.state === 'idle' && f.restT > 0 && App.game.state === 'fight')
+      return { frame: 11, offset: 0 };
     const frames = {
       idle: 0,
       block: 1,
@@ -107,6 +110,8 @@
       hurt: 10,
       dodge: 1,
       jump: 2,
+      held: 9,
+      grabbing: 8,
       knockdown: 10,
       ko: 10,
       victory: 11

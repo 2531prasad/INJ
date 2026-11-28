@@ -383,7 +383,9 @@
   transform: scale(0.96);
 }
 .is-victory #pad,
-.is-victory #stickZone {
+.is-victory #stickZone,
+.is-shivani-held #pad,
+.is-shivani-held #stickZone {
   display: none;
 }
 .is-victory .arena-menu {

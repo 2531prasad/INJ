@@ -62,9 +62,9 @@ Four new 1672×941 ImageGen background plates now replace the shared temple in l
 
 `stage-giants-v1.png` adds a fifth, standalone Kingdom of Giants plate. `teddy-giant-poses-v1.png` adds a four-pose transparent atlas: overhead two-fist windup, planted-paw impact, kneeling recovery and folded-arm recess. `tools/inspect-teddy.py` appends its alpha bounds/roots under `giant` in `teddy-frames.js`, normalized to the standing pose's 574-pixel height; source PNGs are never redrawn. Existing Teddy walking and combat art remain unchanged. `js/giant-renderer.js` uses a shared uniform boss scale and a separate pullback camera; `js/giant.js` owns the encounter. [Exact built-in ImageGen prompts, output paths and hashes](giant-generation.md).
 
-## Shivani / Midnight Dispatch (v0.34)
+## Shivani / Midnight Dispatch (v0.35)
 
-Shivani uses twelve authored poses in `shivani-sprites-v1.png`, and `stage-dispatch-v1.png` supplies her standalone stage. [Built-in ImageGen prompts and asset provenance](shivani-generation.md).
+Shivani uses twelve corporate poses in `shivani-sprites-v2.png` and six paired or release poses in `shivani-grapples-v1.png`. `stage-dispatch-v1.png` supplies the depot. `stage-dispatch-sky-v1.webp` supplies the sky above it. [Built-in ImageGen prompts and asset provenance](shivani-generation.md).
 
 ## Inset combat HUD concept
 

@@ -8,9 +8,10 @@
   const roastConversation = document.getElementById('roastConversation');
 
   const btnNextRoast = document.getElementById('btnNextRoast');
+  const roastScript = () => App.isShivani(App.dummy) ? App.SHIVANI_ROAST : App.ROASTS[App.game.roastSet];
 
   function renderRoast() {
-    const script = App.ROASTS[App.game.roastSet];
+    const script = roastScript();
     roastConversation.replaceChildren();
     for (let i = Math.max(0, App.game.roastStep - 1); i <= App.game.roastStep; i++) {
       const [who, line] = script[i],
@@ -66,7 +67,7 @@
   function advanceRoast() {
     if (App.game.state !== 'roast') return;
     App.Sfx.start();
-    if (App.game.roastStep >= App.ROASTS[App.game.roastSet].length - 1) {
+    if (App.game.roastStep >= roastScript().length - 1) {
       finishRoast();
       return;
     }

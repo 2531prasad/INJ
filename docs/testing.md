@@ -22,8 +22,10 @@ Choose the relevant group instead of rerunning every subsystem:
 | Teddy shrink, low-kick defense or teleport | `--suite teddy` |
 | Goldline car/robot encounter | `--suite r8` |
 | Encounter backdrop selection / loading | `--suite stages` |
-| Shivani sparring, round-six start, retries and checkpoint migration | `--suite combat,progression,stages` |
+| Shivani guard, grabs, input lock, impact, timed loss and retry | `--suite shivani` |
 | Shared changes across systems | `--all` |
+
+Use `node tests/browser.cjs --suite shivani --artifacts` to capture the guard, ground pin, cloud hold and drop in Chromium. It also captures the cloud hold in portrait.
 
 Example: `node tests/browser.cjs --suite menus,giant`. Structure and production smoke always run, duplicate modules run once, and unknown suite names fail before opening a browser. `--list` lists available commands; `--verbose` prints each assertion. The old `node tests/giant-targeting.cjs` command delegates to the same runner.
 

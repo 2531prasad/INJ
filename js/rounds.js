@@ -1,10 +1,12 @@
 /* rounds.js — see docs/architecture.md for ownership and startup order.
- * Cross-module dependencies: passive.js, progression.js, arena.js, controls.js, core.js, menus.js, state.js, teddy.js.
+ * Cross-module dependencies: passive.js, progression.js, arena.js, controls.js, core.js, menus.js, shivani.js, state.js, teddy.js.
  * App is the shared INJ namespace; the exported API is listed at the end. */
 (function (App) {
   'use strict';
   function endRound(winner) {
     if (['ko', 'victory'].includes(App.game.state)) return;
+    if (winner === App.player && App.shivaniLocked(App.dummy)) return;
+    App.clearShivaniHold();
     App.game.lost = winner !== App.player;
     const newUnlock = App.recordRoundResult(!App.game.lost);
     App.game.state = 'ko';
@@ -61,6 +63,7 @@
   function resetRound({ advance = true } = {}) {
     document.getElementById('roastModal').hidden = true;
     App.hideVictory();
+    App.clearShivaniHold();
     App.game.victory = null;
     App.game.bestCombo = 0;
     App.game.lost = false;
@@ -80,10 +83,10 @@
     App.particles.length = 0;
     App.afterimages.length = 0;
     App.bctx.clearRect(0, 0, App.world.width, App.H);
-    App.game.roundTime = 99;
     App.resetGiantEncounter();
     if (advance) App.game.round++;
     App.configureOpponent(App.game.round);
+    App.game.roundTime = App.isShivani(App.dummy) ? App.SHIVANI_RULES.time : 99;
     App.paintArena();
     App.game.state = 'intro';
     App.game.t = 0;
@@ -129,9 +132,9 @@
         App.game.roundTime -= dt;
         if (App.game.roundTime <= 0) {
           App.game.roundTime = 0;
-          // Both boss forms must be cleared before the active phase clock expires.
+          const bossWins = App.isR8(App.dummy) || App.shivaniLocked(App.dummy);
           endRound(
-            App.isR8(App.dummy) ? App.dummy : App.player.hp >= App.dummy.hp ? App.player : App.dummy
+            bossWins || App.player.hp < App.dummy.hp ? App.dummy : App.player
           );
         }
       }

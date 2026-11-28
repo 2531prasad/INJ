@@ -33,7 +33,10 @@
     App.dummy.form = form;
     App.dummy.robotMaxHp = r8 ? App.R8_TUNING.robot.health : 0;
     App.dummy.carMaxHp = r8 ? App.R8_TUNING.car.health : 0;
-    if (shivani) App.dummy.restT = 0.35;
+    if (shivani) {
+      App.dummy.restT = 0.7;
+      App.dummy.aiT = 2.5;
+    }
   }
   function beginR8Transform(f) {
     if (f !== App.dummy || !isR8(f) || f.form !== 'car') return false;
@@ -118,7 +121,7 @@
   }
   function encounterSubtitle() {
     const round = App.game.round;
-    if (round >= MAX_LEVEL) return 'SHIVANI · MIDNIGHT DISPATCH';
+    if (round >= MAX_LEVEL) return 'INJ: NOT HER AGAIN.';
     if (round === COLOSSUS_LEVEL) return 'VELVET COLOSSUS · KINGDOM OF GIANTS';
     if (round === 4) return 'BLUE VELVET · BIG EGO. SMALL FUSE.';
     if (round === 3) return 'R8 GOLDLINE · STAY LOW. JUMP THE DASH.';

@@ -69,19 +69,6 @@ module.exports = async function verifyVictory(page, check, root, options = { art
         a.updateFlow(0.02); a.updateFlow(3.1); a.finishRoast();
         out['timeoutRetriesSameLevel' + round] = a.game.round === round && a.game.state === 'intro';
       }
-      setup(6);
-      a.player.x = a.dummy.x - 60;
-      a.dummy.restT = 0;
-      a.controlDummy(a.dummy, a.player, 0.01);
-      const palm = a.dummy.atk;
-      out.shivaniTelegraphsPalm = palm.def.name === 'PALM STRIKE' &&
-        a.sampleFighterAnimation(a.dummy).frame === 1 && a.player.hp === a.player.maxHp;
-      a.controlDummy(a.dummy, a.player, 0.17);
-      out.shivaniPalmUsesSharedCombat = a.player.hp === a.player.maxHp - palm.def.dmg &&
-        a.sampleFighterAnimation(a.dummy).frame === 4;
-      a.controlDummy(a.dummy, a.player, 0.4);
-      a.controlDummy(a.dummy, a.player, 0.2);
-      out.shivaniLeavesPunishableOpening = !a.dummy.atk && a.dummy.state === 'idle' && a.dummy.restT >= 0.3;
       setup();
     } finally { a.Sfx.play = play; }
     return out;

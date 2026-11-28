@@ -1,5 +1,5 @@
 /* engine.js — see docs/architecture.md for ownership and startup order.
- * Cross-module dependencies: passive.js, core.js, effects.js, giant.js, menus.js, movement.js, opponent.js, renderer.js, rounds.js, state.js, teleport.js.
+ * Cross-module dependencies: passive.js, core.js, effects.js, giant.js, menus.js, movement.js, opponent.js, renderer.js, rounds.js, shivani.js, state.js, teleport.js.
  * App is the shared INJ namespace; the exported API is listed at the end. */
 (function (App) {
   'use strict';
@@ -23,6 +23,10 @@
       App.game.shakeY = (App.rnd() - 0.5) * App.game.shake;
       return;
     }
+    if (App.game.shivaniHold) {
+      App.stepShivaniHold(dt);
+      return;
+    }
     const previousState = App.game.state;
     App.updateFlow(dt);
     if (App.game.paused) return;
@@ -36,6 +40,7 @@
     App.controlPlayer(App.player, App.dummy, dt);
     if (App.game.state === 'transform') return;
     App.controlDummy(App.dummy, App.player, dt);
+    if (App.game.shivaniHold) return;
     App.stepGiantEncounter(dt);
     if (App.game.state !== 'fight' && previousState === 'fight') return;
     App.updateProjectiles(dt);
@@ -52,7 +57,9 @@
   }
 
   function frame(now) {
-    const dt = App.clamp((now - App.clock.last) / 1000, 0, 0.05);
+    // A scripted hold has no physics to stabilize. Keep its timing on slow frames.
+    const maxStep = App.game.shivaniHold ? 0.25 : 0.05;
+    const dt = App.clamp((now - App.clock.last) / 1000, 0, maxStep);
     App.clock.last = now;
     update(dt);
     App.render(App.game.elapsed * 1000);

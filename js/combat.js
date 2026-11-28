@@ -1,5 +1,5 @@
 /* combat.js — see docs/architecture.md for ownership and startup order.
- * Cross-module dependencies: passive.js, content.js, controls.js, core.js, effects.js, encounters.js, r8.js, teddy.js, giant.js, rounds.js, state.js.
+ * Cross-module dependencies: passive.js, content.js, controls.js, core.js, effects.js, encounters.js, r8.js, teddy.js, giant.js, rounds.js, shivani.js, state.js.
  * App is the shared INJ namespace; the exported API is listed at the end. */
 (function (App) {
   'use strict';
@@ -80,6 +80,10 @@
     f.state = 'attack';
   }
   function stepAttack(f, dt, opp) {
+    if (f.atk.def.shivaniGrab) {
+      App.stepShivaniGrab(f, dt, opp);
+      return;
+    }
     if (f.atk.def.giant) {
       App.stepGiantAttack(f, dt, opp);
       return;
@@ -184,13 +188,17 @@
       def.burst ||
       def.state === 'knockdown' ||
       def.state === 'ko' ||
+      App.game.shivaniHold ||
       App.game.state !== 'fight'
     )
       return;
     const guarding =
       def.state === 'block' ||
       (App.isR8(def) && def.atk?.guardStartup && def.atk.t < def.atk.def.startup);
-    const blocked = guarding && Math.sign(att.x - def.x) === def.facing;
+    const blocked = App.isShivani(def) && att === App.player
+      ? App.shivaniGuard(def, att, d)
+      : guarding && Math.sign(att.x - def.x) === def.facing;
+    const healthFloor = App.shivaniLocked(def) ? 1 : 0;
     if (def === App.player || (att === App.player && blocked)) resetCombo();
     if (att === App.player && !blocked) {
       if (App.game.hitTimer <= 0 || App.game.comboTarget !== def) resetCombo();
@@ -207,7 +215,7 @@
       };
     const hpBefore = def.hp;
     if (blocked) {
-      def.hp = Math.max(0, def.hp - Math.max(1, Math.round(d.dmg * 0.2)));
+      def.hp = Math.max(healthFloor, def.hp - Math.max(1, Math.round(d.dmg * 0.2)));
       def.vx = att.facing * d.kb * 0.45;
       def.flash = 0.1;
       App.blockSpark(cx, cy);
@@ -243,7 +251,7 @@
     def.atk = null;
     def.blockT = 0;
     def.dodgeT = 0;
-    def.hp = Math.max(0, def.hp - d.dmg);
+    def.hp = Math.max(healthFloor, def.hp - d.dmg);
     def.flash = 0.16;
     App.game.hitStop = giantPoise ? 0 : d.heavy ? 0.085 : 0.05;
     App.game.shake = giantPoise ? 1.5 : d.heavy ? 7 : 4;

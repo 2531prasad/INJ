@@ -32,7 +32,7 @@
   }
 
   function queueAction(act) {
-    if (App.game.paused || App.game.state !== 'fight') return;
+    if (App.game.paused || App.game.shivaniHold || App.game.state !== 'fight') return;
     if (!Object.hasOwn(pressBuf, act)) return;
     if (act === 'nitro' && App.player.meter < 100) return;
     if (act === 'teleport' && (App.player.teleportCooldown > 0 || App.player.teleport)) return;
