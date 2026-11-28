@@ -14,6 +14,8 @@
 
 Writes occur on round reset/result, not every frame. Loading validates types, deduplicates/bounds cleared levels, clamps encounters and sanitizes counters. Corrupt saves recover to defaults. Unknown future versions are left untouched. Blocked/full browser storage cannot stop gameplay; progression then lasts for that session. Saves belong to the same browser/origin; HTTP, hosted and direct-file locations can have separate records. Browser data clearing removes the local save.
 
+Opening the old GitHub Pages link in the same browser carries its game save and settings to Cloudflare. A Cloudflare save with existing progress takes priority. [Hosting and save handoff](hosting.md)
+
 Only a player win with the real Colossus at zero HP earns **Colossus Shield**. Entering stage five through `INJ0`, defeating an echo, losing, or defeating a different opponent cannot unlock it. The reward is saved at the KO, before Next Round. Once earned, it is a permanent character ability in every encounter, including earlier levels reached through Restart or the level selector. The existing `unlocks.colossusBurst` save field is retained, so previously earned unlocks still work. Its first victory announces the unlock; later pause menus show its permanent status.
 
 ## Passive rules

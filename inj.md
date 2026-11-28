@@ -8,6 +8,8 @@ For code changes, start with [AGENTS.md](AGENTS.md) and the [source map](docs/ar
 
 ## Play
 
+[Play INJ on Cloudflare](https://inj.lightspeed300m.workers.dev/). The old GitHub Pages play URL forwards here and carries over your save and settings when you open it in the same browser. [Hosting and save handoff](docs/hosting.md)
+
 Open [index.html](index.html) directly, or run:
 
 ```sh

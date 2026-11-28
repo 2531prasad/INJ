@@ -15,6 +15,7 @@ const scripts = [...html.matchAll(/<script\b([^>]*)><\/script>/g)].map(([, attri
 const styles = [...html.matchAll(/href="(styles\/[^\"]+)"/g)].map(([, href]) => href);
 assert.doesNotMatch(html, /<style\b|<script(?![^>]*\bsrc=)[^>]*>/i);
 assert.equal(scripts.at(-1), 'js/main.js', 'Bootstrap loads after all registrations');
+assert.ok(scripts.indexOf('js/hosting.js') < scripts.indexOf('audio.js'), 'Hosting handoff precedes settings reads');
 assert.ok(scripts.indexOf('audio.js') < scripts.indexOf('js/core.js'));
 assert.ok(scripts.indexOf('js/core.js') < scripts.indexOf('js/state.js'));
 assert.ok(scripts.indexOf('js/content.js') < scripts.indexOf('js/state.js'));

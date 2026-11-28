@@ -2,6 +2,8 @@
 
 INJ remains a build-free static game. `index.html` contains the interface markup; local styles and classic deferred scripts contain the implementation. Classic scripts keep both direct file opening and ordinary static hosting available.
 
+Cloudflare Workers serves the production game. GitHub Pages publishes a small redirect from `gh-pages`. `js/hosting.js` imports game-local records before the deferred audio and game initialization scripts run. [Hosting guide](hosting.md)
+
 ## Read for a change
 
 1. Read `inj.md` for the current product contract.

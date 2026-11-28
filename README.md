@@ -1,5 +1,7 @@
 # INJ
 
+[Play INJ on Cloudflare](https://inj.lightspeed300m.workers.dev/)
+
 A phone-first arcade fighting game made for a friend, with desktop keyboard controls, original procedural arcade music, a detailed temple arena, and MiMi's post-loss commentary.
 
 The arena defaults to 18:9 and dynamically adapts to landscape, fullscreen, and available window height while preserving fighter proportions.
