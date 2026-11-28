@@ -1,6 +1,6 @@
 {
   "mode": "functional",
-  "recordedAt": "2026-11-28T04:19:12.844Z",
+  "recordedAt": "2026-11-28T16:29:50.483Z",
   "selected": [
     "smoke",
     "menus",
@@ -15,78 +15,78 @@
     "shivani",
     "stages"
   ],
-  "checks": 505,
-  "seconds": 39.77,
+  "checks": 521,
+  "seconds": 39.85,
   "suites": [
     {
       "suite": "smoke.cjs",
       "checks": 21,
-      "seconds": 5.27
+      "seconds": 5.08
     },
     {
       "suite": "menus.cjs",
       "checks": 21,
-      "seconds": 2.1
+      "seconds": 2.16
     },
     {
       "suite": "giant-targeting.cjs",
       "checks": 21,
-      "seconds": 0.88
+      "seconds": 0.97
     },
     {
       "suite": "progression.cjs",
       "checks": 29,
-      "seconds": 7.77
+      "seconds": 8.54
     },
     {
       "suite": "passive.cjs",
       "checks": 60,
-      "seconds": 5.37
+      "seconds": 5.3
     },
     {
       "suite": "input.cjs",
       "checks": 29,
-      "seconds": 1.91
+      "seconds": 1.84
     },
     {
       "suite": "controls.cjs",
       "checks": 39,
-      "seconds": 6.52
+      "seconds": 6.74
     },
     {
       "suite": "abilities.cjs",
       "checks": 41,
-      "seconds": 1.26
+      "seconds": 1.29
     },
     {
       "suite": "victory.cjs",
       "checks": 30,
-      "seconds": 1.71
+      "seconds": 1.23
     },
     {
       "suite": "giant.cjs",
       "checks": 44,
-      "seconds": 1.03
+      "seconds": 0.92
     },
     {
       "suite": "teddy-teleport.cjs",
       "checks": 70,
-      "seconds": 0.96
+      "seconds": 1
     },
     {
       "suite": "r8.cjs",
       "checks": 39,
-      "seconds": 0.89
+      "seconds": 1.02
     },
     {
       "suite": "shivani.cjs",
-      "checks": 40,
-      "seconds": 1.22
+      "checks": 56,
+      "seconds": 1.3
     },
     {
       "suite": "stages.cjs",
       "checks": 21,
-      "seconds": 1.82
+      "seconds": 1.86
     }
   ],
   "artifacts": false,

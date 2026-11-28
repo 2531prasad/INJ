@@ -36,7 +36,7 @@
     if (shivani) {
       App.dummy.restT = 0.32;
       App.dummy.aiT = 0;
-      App.dummy.burstLeft = 1;
+      App.dummy.burstLeft = 2;
     }
   }
   function beginR8Transform(f) {
@@ -122,7 +122,7 @@
   }
   function encounterSubtitle() {
     const round = App.game.round;
-    if (round >= MAX_LEVEL) return 'INJ: NOT HER AGAIN.';
+    if (round >= MAX_LEVEL) return 'YOUR TIME BELONGS TO ME.';
     if (round === COLOSSUS_LEVEL) return 'VELVET COLOSSUS · KINGDOM OF GIANTS';
     if (round === 4) return 'BLUE VELVET · BIG EGO. SMALL FUSE.';
     if (round === 3) return 'R8 GOLDLINE · STAY LOW. JUMP THE DASH.';

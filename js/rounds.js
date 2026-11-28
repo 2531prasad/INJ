@@ -6,6 +6,7 @@
   function endRound(winner) {
     if (['ko', 'victory'].includes(App.game.state)) return;
     App.clearShivaniHold();
+    App.game.shivaniCloud = null;
     App.game.lost = winner !== App.player;
     const newUnlock = App.recordRoundResult(!App.game.lost);
     App.game.state = 'ko';
@@ -28,7 +29,9 @@
     App.projectiles.length = 0;
     App.giantEncounter.hazards.length = 0;
     App.giantEncounter.minion = null;
-    App.game.msg = { text: winner.name + ' WINS', sub: '', big: 16 };
+    App.game.msg = {
+      text: winner.name + ' WINS', sub: App.isShivani(winner) ? 'YOU’RE DONE WHEN I SAY SO.' : '', big: 16
+    };
     App.Sfx.play('finish');
   }
   function beginVictory() {
@@ -63,6 +66,7 @@
     document.getElementById('roastModal').hidden = true;
     App.hideVictory();
     App.clearShivaniHold();
+    App.game.shivaniCloud = null;
     App.game.victory = null;
     App.game.bestCombo = 0;
     App.game.lost = false;

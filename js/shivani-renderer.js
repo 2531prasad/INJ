@@ -65,32 +65,66 @@
     }
   }
 
+  function drawShivaniCloud() {
+    const { ctx, game, GROUND } = App;
+    const cloud = game.shivaniCloud;
+    if (!cloud || cloud.pending) return;
+    const { radius, duration } = App.SHIVANI_CLOUD;
+    const fade = Math.min(1, (duration - cloud.t) / 0.52);
+    const spread = App.reducedMotion ? 1 : 0.48 + 0.52 * App.smooth(cloud.t / 0.55);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = '#7b951647';
+    ctx.strokeStyle = '#d3db626b';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(cloud.x, GROUND + 2, radius, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    for (let i = 0; i < 7; i++) {
+      const offset = (i - 3) * 16;
+      const drift = App.reducedMotion ? 0 : Math.sin(cloud.t * 2.8 + i * 1.7) * 4;
+      const x = cloud.x + (offset + drift) * spread;
+      const y = GROUND - (12 + (i % 4) * 7 - drift) * spread;
+      ctx.fillStyle = i % 2 ? '#a3b23664' : '#c2c45262';
+      ctx.beginPath();
+      ctx.ellipse(x, y, (18 + i % 3 * 4) * spread, (10 + i % 3 * 3) * spread, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawShivaniCues() {
     const { ctx, game, dummy, world } = App;
     if (game.state !== 'fight') return;
     const hold = game.shivaniHold;
-    const windup = dummy.atk?.def.shivaniGrab && dummy.atk.def;
-    const move = hold?.def || windup;
+    const attack = dummy.atk?.def;
+    const telegraphed = attack?.shivaniGrab || attack?.shivaniCloud || attack?.shivaniStagger;
+    const move = hold?.def || (telegraphed && attack);
     if (move) {
       const x = world.width / 2;
       const { t } = hold || dummy.atk;
       const air = move.shivaniGrab === 'air';
-      const phase = hold
-        ? (!air || t < move.lift ? 'HELD' : t < move.summit ? 'ASCENDING'
-          : t < move.release ? 'ON HOLD' : 'FALLING')
-        : move.tell;
+      let phase = move.guardBreak ? 'GUARD BREAK · MOVE' : move.tell;
+      if (hold) {
+        if (!air) phase = t < 0.35 ? 'HELD' : move.command;
+        else if (t < move.lift) phase = 'HELD';
+        else if (t < move.summit) phase = 'ASCENDING';
+        else phase = t < move.release ? move.command : 'FALLING';
+      }
       App.text(move.name, x, 43, 7, '#f5d29c', 'center');
       App.text(phase, x, 54, 5, '#a9dbd8', 'center');
       ctx.fillStyle = '#0c1729db';
       ctx.fillRect(x - 43, 59, 86, 3);
       ctx.fillStyle = hold ? '#85c9c5' : '#f4bb75';
-      ctx.fillRect(x - 43, 59, 86 * (t / (hold ? move.duration : move.startup)), 3);
+      ctx.fillRect(x - 43, 59, 86 * Math.min(1, t / (hold ? move.duration : move.startup)), 3);
     }
     if (move) return;
-    const status = dummy.atk?.counter ? 'COUNTER' : dummy.restT > 0 ? 'OPEN'
+    const status = game.shivaniCloud && !game.shivaniCloud.pending ? 'STINK CLOUD'
+      : dummy.atk?.counter ? 'COUNTER' : dummy.restT > 0 ? 'OPEN'
       : dummy.state === 'block' ? 'GUARD' : '';
     if (status) App.text(status, world.width - 32, 43, 5, '#a9dbd8', 'right');
   }
 
-  Object.assign(App, { shivaniGrappleSheet, shivaniSky, drawShivaniHold, drawShivaniCues });
+  Object.assign(App, { shivaniGrappleSheet, shivaniSky, drawShivaniHold, drawShivaniCloud, drawShivaniCues });
 })(window.INJ);

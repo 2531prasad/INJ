@@ -111,6 +111,7 @@
     App.drawArenaAtmosphere(now);
     App.ctx.restore();
     App.ctx.drawImage(App.bloodCv, 0, 0, App.world.width, App.H);
+    App.drawShivaniCloud();
 
     for (const ghost of App.afterimages) {
       App.ctx.save();

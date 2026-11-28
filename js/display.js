@@ -156,6 +156,8 @@
     for (const object of [...App.projectiles, ...App.particles, ...App.giantEncounter.hazards])
       object.x += shift;
     if (App.giantEncounter.impact) App.giantEncounter.impact.x += shift;
+    if (App.game.shivaniCloud)
+      App.game.shivaniCloud.x = App.clamp(App.game.shivaniCloud.x + shift, 0, App.fightWidth());
     if (App.isGiant(App.dummy) && App.dummy.atk) App.dummy.atk.targetX += shift;
     for (const ghost of App.afterimages) ghost.f.x += shift;
     App.paintArena();

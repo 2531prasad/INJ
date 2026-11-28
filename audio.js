@@ -261,6 +261,9 @@
           this.kick(at, .4, bus); break;
         case 'fall':
           noise(0, .045, 850, .16, 'lowpass'); tone(0, 115, 48, .1, 'triangle', .28, 1500); break;
+        case 'stink':
+          tone(0, 91, 39, .24, 'sawtooth', .11, 350);
+          noise(.018, .17, 310, .10, 'lowpass'); break;
         case 'ui': tone(0, 880, 1174.66, .045, 'sine', .13); break;
         case 'catlaugh':
           // Four short arcade chuckles, keeping the same synth timbre as the score.

@@ -42,6 +42,7 @@
     App.controlDummy(App.dummy, App.player, dt);
     if (App.game.shivaniHold) return;
     App.stepGiantEncounter(dt);
+    if (App.game.state === 'fight') App.stepShivaniCloud(dt);
     if (App.game.state !== 'fight' && previousState === 'fight') return;
     App.updateProjectiles(dt);
     App.updateParticles(dt);

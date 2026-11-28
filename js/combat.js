@@ -201,7 +201,7 @@
     const guarding =
       def.state === 'block' ||
       (App.isR8(def) && def.atk?.guardStartup && def.atk.t < def.atk.def.startup);
-    const blocked = guarding && Math.sign(att.x - def.x) === def.facing;
+    const blocked = guarding && !d.guardBreak && Math.sign(att.x - def.x) === def.facing;
     if (def === App.player || (att === App.player && blocked)) resetCombo();
     if (att === App.player && !blocked) {
       if (App.game.hitTimer <= 0 || App.game.comboTarget !== def) resetCombo();
@@ -321,6 +321,9 @@
       def.vy = App.isAwakened(def) || App.isR8(def) ? -135 : -190;
       def.grounded = false;
       def.hitstun = 0;
+    } else if (d.hitstun != null) {
+      def.hitstun = d.hitstun;
+      def.state = 'hurt';
     } else {
       def.hitstun = App.isR8(def)
         ? def.form === 'car'
@@ -351,7 +354,10 @@
         );
       }
     }
-    if (def === App.player) App.registerBurstDamage(hpBefore - def.hp, att);
+    if (def === App.player) {
+      App.registerBurstDamage(hpBefore - def.hp, att);
+      if (def.hp > 0 && App.isShivani(att)) App.onShivaniHit(att, def, d);
+    }
   }
 
   Object.assign(App, {
