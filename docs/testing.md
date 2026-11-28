@@ -22,7 +22,7 @@ Choose the relevant group instead of rerunning every subsystem:
 | Teddy shrink, low-kick defense or teleport | `--suite teddy` |
 | Goldline car/robot encounter | `--suite r8` |
 | Encounter backdrop selection / loading | `--suite stages` |
-| Shivani guard, grabs, input lock, impact, timed loss and retry | `--suite shivani` |
+| Shivani reaction, pursuit, counters, grabs, impact, KO and timeout outcomes | `--suite shivani` |
 | Shared changes across systems | `--all` |
 
 Use `node tests/browser.cjs --suite shivani --artifacts` to capture the guard, ground pin, cloud hold and drop in Chromium. It also captures the cloud hold in portrait.

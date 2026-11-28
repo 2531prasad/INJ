@@ -20,6 +20,7 @@ module.exports = async function verifyShivani(page, check, root, { artifacts = f
     }
     function windup(which) {
       boss.rushStep = which === 'air' ? 2 : 0;
+      boss.nextGrab = which;
       a.controlDummy(boss, p, 0.01);
       return boss.atk.def;
     }
@@ -33,16 +34,53 @@ module.exports = async function verifyShivani(page, check, root, { artifacts = f
     setup();
     out.corporateArenaAndClock = a.isShivani(boss) && a.game.roundTime === 180 &&
       boss.hp === a.SHIVANI_HP && a.arenaStage().id === 'dispatch';
-    boss.aiT = 2.5;
-    a.controlDummy(boss, p, 2);
-    out.defensiveDwellDelaysHerNextMove = boss.aiT === 0.5 && !boss.atk;
-    const damage = [];
-    for (let i = 0; i < 10; i++) {
-      const hp = boss.hp;
-      hit();
-      damage.push(hp - boss.hp);
-    }
-    out.blocksNineOfTenEligibleHits = damage.join(',') === '1,1,1,1,1,1,1,1,1,5';
+    p.x = boss.x - 105;
+    const start = boss.x;
+    a.controlDummy(boss, p, 0.1);
+    out.closesDistanceInsteadOfWaiting = boss.state === 'walk' && boss.x < start - 10;
+    setup();
+    a.startAttack(p, 'straight');
+    a.controlDummy(boss, p, 0.01);
+    out.doesNotReadAnAttackInstantly = boss.state === 'idle' && !boss.atk;
+    a.controlDummy(boss, p, 0.035);
+    hit();
+    out.timedGuardActuallyBlocks = boss.hp === boss.maxHp - 1 && boss.state === 'block' && !!boss.counterMove;
+    p.atk.t = p.atk.def.startup + p.atk.def.active + 0.01;
+    a.controlDummy(boss, p, 0.075);
+    a.controlDummy(boss, p, 0.02);
+    out.blockTurnsIntoAnImmediateRiposte = boss.atk?.key === 'jab' && boss.atk.counter;
+    setup();
+    a.startAttack(p, 'roundhouse');
+    a.controlDummy(boss, p, 0.04);
+    boss.blockT = 0; boss.state = 'idle'; p.atk = null;
+    a.startAttack(p, 'roundhouse');
+    a.controlDummy(boss, p, 0.02);
+    const before = boss.x;
+    a.controlDummy(boss, p, 0.12);
+    out.repeatedHeavyAttackTriggersPhysicalBackstep = boss.x > before + 20 && boss.invuln === 0;
+    setup();
+    a.startAttack(p, 'roundhouse');
+    boss.state = 'knockdown'; boss.knockT = 0.57;
+    boss.lastThreat = p.atk; boss.repeatCount = 2;
+    a.controlDummy(boss, p, 0.02);
+    out.physicalWakeupEvadesRepeatedPressure = boss.state === 'dodge' && boss.dodgeTo > boss.x && boss.hp === boss.maxHp;
+    setup();
+    p.grounded = false; p.y = a.GROUND - 44; p.vy = 25;
+    a.controlDummy(boss, p, 0.02);
+    out.usesAntiAirAgainstJumps = boss.atk?.key === 'uppercut' && boss.atk.counter;
+    setup();
+    a.projectiles.push({ owner: p, x: boss.x - 88, y: a.GROUND - 69, vx: 235, vy: 0 });
+    a.controlDummy(boss, p, 0.02);
+    out.hopsOverAnApproachingShadow = !boss.grounded && boss.y < a.GROUND && boss.invuln === 0;
+    setup();
+    p.state = 'block'; boss.rushStep = 1;
+    a.controlDummy(boss, p, 0.02);
+    out.throwsAStationaryGuard = boss.atk?.def.shivaniGrab === 'pin';
+    setup();
+    a.startAttack(p, 'sweep');
+    p.atk.t = p.atk.def.startup + p.atk.def.active + 0.01;
+    a.controlDummy(boss, p, 0.02);
+    out.aimsLowWhenPunishingCrouchedRecovery = boss.atk?.key === 'sweep' && boss.atk.counter;
     setup();
     boss.restT = 1.8;
     out.watchPoseSignalsOpening = a.sampleFighterAnimation(boss).frame === 11;
@@ -55,22 +93,27 @@ module.exports = async function verifyShivani(page, check, root, { artifacts = f
     setup();
     boss.hp = 1;
     const winsBefore = a.progress.wins;
+    boss.state = 'block';
     hit();
-    boss.restT = 1;
-    hit({ ...a.MOVES.jab, dmg: 500 });
-    a.endRound(p);
-    out.protectedFloorSurvivesChipDirectDamageAndVictory = boss.hp === 1 &&
-      a.game.state === 'fight' && a.progress.wins === winsBefore && !a.game.victory;
+    out.guardChipCanEndTheFight = boss.hp === 0 && a.game.state === 'ko' && !a.game.lost &&
+      a.progress.wins === winsBefore + 1 && a.game.victory.opponent === 'SHIVANI';
+    setup();
+    p.hp = 80; boss.hp = 95;
     a.game.roundTime = 0.01;
     a.updateFlow(0.02);
-    out.expiredClockIsLossEvenAtOneBossHP = a.game.state === 'ko' && a.game.lost &&
-      a.progress.wins === winsBefore && a.progress.checkpointLevel === 6;
+    out.timeoutCanAwardVictoryByRemainingHealthShare = a.game.state === 'ko' && !a.game.lost;
+    setup();
+    p.hp = 40; boss.hp = 95;
+    a.game.roundTime = 0.01;
+    a.updateFlow(0.02);
+    out.timeoutCanAwardShivaniTheWin = a.game.state === 'ko' && a.game.lost &&
+      a.progress.checkpointLevel === 6;
     a.updateFlow(3.1);
     a.advanceRoast();
     out.lossUsesCorporateDialogue = document.querySelector('#roastConversation').textContent.includes('I hate fighting Shivani');
     a.finishRoast();
     out.lossRetriesRoundSix = a.game.round === 6 && a.game.state === 'intro' &&
-      a.game.roundTime === 180 && boss.hp === a.SHIVANI_HP && boss.guardCount === 0;
+      a.game.roundTime === 180 && boss.hp === a.SHIVANI_HP && boss.grabCooldown === 0;
 
     setup();
     const tell = windup('air');
@@ -79,12 +122,12 @@ module.exports = async function verifyShivani(page, check, root, { artifacts = f
     p.grounded = false;
     p.y -= 24;
     advanceGrab(tell);
-    out.jumpEscapesAndOpensBoss = !a.game.shivaniHold && p.hp === p.maxHp && boss.restT >= 2;
+    out.jumpEscapesAndOpensBoss = !a.game.shivaniHold && p.hp === p.maxHp && boss.restT >= 0.85;
     setup();
     const blinkTell = windup('air');
     out.blinkAvailableDuringTell = a.startTeleport(p);
     advanceGrab(blinkTell);
-    out.blinkEscapesTheGrab = !a.game.shivaniHold && p.hp === p.maxHp && boss.restT >= 2;
+    out.blinkEscapesTheGrab = !a.game.shivaniHold && p.hp === p.maxHp && boss.restT >= 0.85;
     setup();
     windup('pin');
     hit();
@@ -190,6 +233,7 @@ module.exports = async function verifyShivani(page, check, root, { artifacts = f
           a.dummy.state = 'block';
         } else {
           a.dummy.rushStep = stage === 'pin' ? 0 : 2;
+          a.dummy.nextGrab = stage === 'pin' ? 'pin' : 'air';
           a.controlDummy(a.dummy, a.player, 0.01);
           a.controlDummy(a.dummy, a.player, a.dummy.atk.def.startup);
           a.stepShivaniHold(when);

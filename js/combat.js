@@ -25,7 +25,8 @@
     const low =
       f.state === 'crouch' ||
       (f.state === 'block' && f.crouching) ||
-      (f.atk && (['sweep', 'cpunch', 'slide'].includes(f.atk.key) || f.atk.low));
+      (f.atk && (['sweep', 'cpunch', 'slide'].includes(f.atk.key) || f.atk.low ||
+        (f.atk.def.duckStartup && f.atk.t < f.atk.def.startup)));
     const scale = App.FIGHTER_SCALE * App.passiveScale(f);
     return {
       x: f.x - 13 * scale,
@@ -152,16 +153,21 @@
       if (f.state === 'attack') f.state = f.grounded ? 'idle' : 'jump';
     }
   }
+  function attackBox(att, d) {
+    const scale = d.worldBox ? 1 : App.FIGHTER_SCALE;
+    return {
+      x: att.facing > 0 ? att.x + d.box[0] * scale : att.x - (d.box[0] + d.box[2]) * scale,
+      y: att.y + d.box[1] * scale,
+      w: d.box[2] * scale,
+      h: d.box[3] * scale
+    };
+  }
   function tryHit(att, def) {
     const a = att.atk;
     if (!a || a.hasHit) return;
     if (App.game.state !== 'fight') return;
     const d = a.def;
-    const scale = d.worldBox ? 1 : App.FIGHTER_SCALE;
-    const bx = att.facing > 0 ? att.x + d.box[0] * scale : att.x - (d.box[0] + d.box[2]) * scale;
-    const by = att.y + d.box[1] * scale,
-      bw = d.box[2] * scale,
-      bh = d.box[3] * scale;
+    const { x: bx, y: by, w: bw, h: bh } = attackBox(att, d);
     if (att === App.player && App.giantEncounter.minion) {
       // A protected/downed echo still intercepts the swing. Never fall through
       // to the boss just because the closer actor cannot currently take damage.
@@ -195,10 +201,7 @@
     const guarding =
       def.state === 'block' ||
       (App.isR8(def) && def.atk?.guardStartup && def.atk.t < def.atk.def.startup);
-    const blocked = App.isShivani(def) && att === App.player
-      ? App.shivaniGuard(def, att, d)
-      : guarding && Math.sign(att.x - def.x) === def.facing;
-    const healthFloor = App.shivaniLocked(def) ? 1 : 0;
+    const blocked = guarding && Math.sign(att.x - def.x) === def.facing;
     if (def === App.player || (att === App.player && blocked)) resetCombo();
     if (att === App.player && !blocked) {
       if (App.game.hitTimer <= 0 || App.game.comboTarget !== def) resetCombo();
@@ -215,7 +218,7 @@
       };
     const hpBefore = def.hp;
     if (blocked) {
-      def.hp = Math.max(healthFloor, def.hp - Math.max(1, Math.round(d.dmg * 0.2)));
+      def.hp = Math.max(0, def.hp - Math.max(1, Math.round(d.dmg * 0.2)));
       def.vx = att.facing * d.kb * 0.45;
       def.flash = 0.1;
       App.blockSpark(cx, cy);
@@ -233,6 +236,7 @@
         def.vy = -170;
         App.endRound(att);
       }
+      if (def.hp > 0 && App.isShivani(def)) App.prepareShivaniCounter(def);
       if (def === App.player) App.registerBurstDamage(hpBefore - def.hp, att);
       return;
     }
@@ -251,7 +255,7 @@
     def.atk = null;
     def.blockT = 0;
     def.dodgeT = 0;
-    def.hp = Math.max(healthFloor, def.hp - d.dmg);
+    def.hp = Math.max(0, def.hp - d.dmg);
     def.flash = 0.16;
     App.game.hitStop = giantPoise ? 0 : d.heavy ? 0.085 : 0.05;
     App.game.shake = giantPoise ? 1.5 : d.heavy ? 7 : 4;
@@ -355,6 +359,7 @@
     playerTargets,
     playerTarget,
     hurtbox,
+    attackBox,
     startAttack,
     stepAttack,
     tryHit,

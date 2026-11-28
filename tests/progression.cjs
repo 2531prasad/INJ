@@ -41,10 +41,10 @@ module.exports = async function verifyProgression(page, check, root, { artifacts
     INJ.game.state = 'fight'; INJ.game.paused = true; INJ.dummy.hp = 2;
     const wins = INJ.progress.wins;
     INJ.applyHit(INJ.dummy, INJ.player, INJ.MOVES.jab, INJ.dummy.x, 150);
-    return INJ.game.state === 'fight' && INJ.dummy.hp === 1 && INJ.progress.wins === wins &&
-      !INJ.progress.clearedLevels.includes(6) && INJ.progress.checkpointLevel === 6 &&
+    return INJ.game.state === 'ko' && INJ.dummy.hp === 0 && INJ.progress.wins === wins + 1 &&
+      INJ.progress.clearedLevels.includes(6) && INJ.progress.checkpointLevel === 6 &&
       !INJ.progress.unlocks.colossusBurst;
-  }), 'Save: the protected round-six floor grants neither a clear nor the Colossus reward');
+  }), 'Save: a round-six knockout records the win and reserves the Shield for the Colossus');
   await page.evaluate(() => { INJ.game.paused = false; });
   await page.locator('#btnArenaMenu').tap();
   await page.locator('#cheatLevel').selectOption('5');

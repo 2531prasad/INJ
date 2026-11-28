@@ -34,8 +34,9 @@
     App.dummy.robotMaxHp = r8 ? App.R8_TUNING.robot.health : 0;
     App.dummy.carMaxHp = r8 ? App.R8_TUNING.car.health : 0;
     if (shivani) {
-      App.dummy.restT = 0.7;
-      App.dummy.aiT = 2.5;
+      App.dummy.restT = 0.32;
+      App.dummy.aiT = 0;
+      App.dummy.burstLeft = 1;
     }
   }
   function beginR8Transform(f) {

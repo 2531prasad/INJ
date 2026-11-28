@@ -58,7 +58,8 @@
   function sampleAttackAnimation(f) {
     const a = f.atk,
       d = a.def,
-      strike = a.key === 'nitrokick' && a.low ? 7 : (ATTACK_FRAMES[a.key] ?? 4);
+      strike = App.isShivani(f) && a.key === 'jkick' ? 6
+        : a.key === 'nitrokick' && a.low ? 7 : (ATTACK_FRAMES[a.key] ?? 4);
     if (d.shivaniGrab) return { frame: a.t < d.startup * 0.45 ? 1 : 8, offset: 0 };
     const prepare = ['uppercut', 'sweep', 'cpunch', 'slide'].includes(a.key)
       ? 9

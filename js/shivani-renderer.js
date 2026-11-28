@@ -86,14 +86,10 @@
       ctx.fillStyle = hold ? '#85c9c5' : '#f4bb75';
       ctx.fillRect(x - 43, 59, 86 * (t / (hold ? move.duration : move.startup)), 3);
     }
-    const locked = App.shivaniLocked(dummy) && dummy.hp <= 1;
-    const guarded = dummy.aiT > 0 && !dummy.atk && dummy.grounded &&
-      dummy.hitstun <= 0 && dummy.burstStun <= 0 && dummy.state !== 'knockdown';
-    if (!move && (locked || dummy.restT > 0 || dummy.state === 'block' || guarded)) {
-      const status = locked ? 'PROTECTED' : dummy.restT > 0 ? 'OPEN'
-        : dummy.state === 'block' ? 'BLOCKED' : 'GUARDED';
-      App.text(status, world.width - 32, 43, 5, locked ? '#f5d29c' : '#a9dbd8', 'right');
-    }
+    if (move) return;
+    const status = dummy.atk?.counter ? 'COUNTER' : dummy.restT > 0 ? 'OPEN'
+      : dummy.state === 'block' ? 'GUARD' : '';
+    if (status) App.text(status, world.width - 32, 43, 5, '#a9dbd8', 'right');
   }
 
   Object.assign(App, { shivaniGrappleSheet, shivaniSky, drawShivaniHold, drawShivaniCues });

@@ -5,7 +5,6 @@
   'use strict';
   function endRound(winner) {
     if (['ko', 'victory'].includes(App.game.state)) return;
-    if (winner === App.player && App.shivaniLocked(App.dummy)) return;
     App.clearShivaniHold();
     App.game.lost = winner !== App.player;
     const newUnlock = App.recordRoundResult(!App.game.lost);
@@ -132,9 +131,12 @@
         App.game.roundTime -= dt;
         if (App.game.roundTime <= 0) {
           App.game.roundTime = 0;
-          const bossWins = App.isR8(App.dummy) || App.shivaniLocked(App.dummy);
+          const { player, dummy } = App;
+          const timedDuel = App.isShivani(dummy);
+          const playerHealth = timedDuel ? player.hp / player.maxHp : player.hp;
+          const opponentHealth = timedDuel ? dummy.hp / dummy.maxHp : dummy.hp;
           endRound(
-            bossWins || App.player.hp < App.dummy.hp ? App.dummy : App.player
+            App.isR8(dummy) || playerHealth < opponentHealth ? dummy : player
           );
         }
       }
